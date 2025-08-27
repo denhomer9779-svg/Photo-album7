@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<title>Memorial Album</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 20px; }
+  select { margin-bottom: 20px; font-size: 16px; }
+  .item { margin-bottom: 20px; }
+  img, iframe { max-width: 100%; height: auto; display: block; margin-top: 5px; }
+</style>
+</head>
+<body>
+<h2>Memorial Album</h2>
+<label for="albumSelect">選擇專輯：</label>
+<select id="albumSelect">
+  <option value="">--請選擇--</option>
+</select>
+
+<div id="mediaContainer"></div>
+
+<script>
+// 載入 JSON
+fetch('albums.json')
+  .then(res => res.json())
+  .then(albums => {
+    const select = document.getElementById('albumSelect');
+    albums.forEach((album, idx) => {
+      const opt = document.createElement('option');
+      opt.value = idx;
+      opt.textContent = album.name;
+      select.appendChild(opt);
+    });
+
+    select.addEventListener('change', () => {
+      const container = document.getElementById('mediaContainer');
+      container.innerHTML = '';
+      const album = albums[select.value];
+      if (!album) return;
+
+      album.items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        const title = document.createElement('strong');
+        title.textContent = item.name;
+        div.appendChild(title);
+
+        if(item.type === 'image') {
+          const img = document.createElement('img');
+          img.src = item.url;
+          div.appendChild(img);
+        } else if(item.type === 'video') {
+          const iframe = document.createElement('iframe');
+          iframe.src = item.url;
+          iframe.width = "640";
+          iframe.height = "360";
+          iframe.allow = "autoplay; encrypted-media";
+          iframe.allowFullscreen = true;
+          div.appendChild(iframe);
+        }
+        container.appendChild(div);
+      });
+    });
+  });
+</script>
+</body>
+</html>
